@@ -35,6 +35,7 @@ lamme_training.csv / lamme_prediction.csv          (données brutes, non publié
 X_train_clean.csv, Y_train_clean.csv, X_pred_clean.csv
         │
         ├──► t_SNE/            exploration (PCA, t-SNE, UMAP)
+        ├──► implication_genes/          effet du partage d'un gène entre paires        
         │
         ▼  LDA/              LDA (choix des descripteurs) + K-means (1 partition par descripteur)
 Données/adjacency/**/adjacency_matrix_{silh|bic}_<descripteur>.csv
@@ -43,8 +44,8 @@ Données/adjacency/**/adjacency_matrix_{silh|bic}_<descripteur>.csv
 partitions de paires (K clusters) + composantes de descripteurs (Q)
         │
         ├──► mimisbm/ (simulations)      robustesse, sélection de modèle, bruit
-        ├──► ratio redondant / divergent par cluster
-        └──► implication_genes/          effet du partage d'un gène entre paires
+        └──► ratio redondant / divergent par cluster
+
 
 labeled_pairs.csv ──► lapsvm_v2.ipynb, svm_laplacien*.ipynb   (SVM laplacien)
 ```
@@ -57,7 +58,7 @@ labeled_pairs.csv ──► lapsvm_v2.ipynb, svm_laplacien*.ipynb   (SVM laplaci
 mimiSBM/
 ├── README.md
 ├── README-labeled-pairs.md        # documentation détaillée de labeled_pairs.csv
-├── requirements.txt
+├── requirements.txt               # fichier configuration environnement virtuel
 ├── cleaning_variables.py          # nettoyage des données brutes → X/Y propres
 ├── labeled_pairs.csv              # 651 paires étiquetées (Ezoe, Meinke, Bolle) + descripteurs
 ├── lapsvm_v2.ipynb                # LapSVM (classe LapSVM, validation groupée transductive)
@@ -89,7 +90,7 @@ mimiSBM/
 
 - **Python ≥ 3.11** (le paquet Python `mimisbm` utilise `typing.Self`).
 - `git`, et Jupyter (installé via `requirements.txt`).
-- *Optionnel* : R et le paquet [`mimiSBM`](https://github.com/Kdesantiago/mimiSBM) uniquement si l'on veut refaire les comparaisons R / Python (`mimisbm_simulation_r_vs_python.ipynb` porte en Python des simulations décrites côté R, il n'exécute pas de code R).
+
 
 ### 3.2 Création de l'environnement
 
@@ -103,9 +104,6 @@ source .venv/bin/activate            # Linux / macOS / WSL
 
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-
-# Rendre l'environnement visible dans Jupyter
-python -m ipykernel install --user --name mimisbm --display-name "Python (mimisbm)"
 ```
 
 ### 3.3 Le modèle `MimiSBM` (important)
@@ -116,23 +114,9 @@ Les notebooks du dossier `mimisbm/` font :
 from mimisbm_main.mimisbm._base import MimiSBM
 ```
 
-et cherchent, en remontant l'arborescence depuis le dossier courant, un répertoire contenant `mimisbm_main/mimisbm/_base.py`. **Ce dossier `mimisbm_main/` n'est pas dans le dépôt** : il s'agit d'une copie locale de l'implémentation Python de MimiSBM. Deux options :
+et cherchent, en remontant l'arborescence depuis le dossier courant, un répertoire contenant `mimisbm_main/mimisbm/_base.py`. **Ce dossier `mimisbm_main/` n'est pas dans le dépôt** : il s'agit d'une copie locale de l'implémentation Python de MimiSBM provenant du Github de Felix Laplante. Option :
 
-**Option A : reproduire la configuration d'origine.** Placer le code source du paquet Python dans `mimisbm_main/` à la racine du dépôt, de sorte que `mimisbm_main/mimisbm/_base.py` existe.
-
-**Option B : utiliser le paquet PyPI.** Il expose la même classe sous un autre chemin d'import :
-
-```bash
-pip install mimisbm
-```
-
-```python
-from mimisbm import MimiSBM        # à la place de mimisbm_main.mimisbm._base
-```
-
-Dans ce cas, remplacer la ligne d'import (et supprimer le bloc `repo_root = next(...)` / `sys.path.insert(...)` dans les notebooks qui le contiennent).
-
-Interface de la classe (paquet `mimisbm` 0.3.x) : `MimiSBM(n_clusters, n_components, ...)` puis `.fit(A)` avec `A` de forme `(N, N, V)`, `.predict()` qui renvoie `(labels_individus, labels_vues)`, et les attributs `elbo_`, `cluster_responsibilities_`, `component_responsibilities_`, `converged_`.
+**Reproduire la configuration d'origine.** Placer le code source du paquet Python dans `mimisbm_main/` à la racine du dépôt, de sorte que `mimisbm_main/mimisbm/_base.py` existe.
 
 ### 3.4 Dépendances
 
@@ -217,7 +201,7 @@ Ouvrir chaque notebook, choisir le noyau « Python (mimisbm) » et exécuter les
 | 1 | Exploration (optionnelle) | `t_SNE/t_SNE.ipynb`, `t_SNE_global.ipynb`, `t_SNE_family.ipynb` | figures dans `Plots/t_SNE_*`, `Plots/train*` |
 | 2 | LDA + K-means → matrices d'adjacence | `LDA/k_means_lda_silh.ipynb` (critère silhouette) ou `LDA/k_means_lda_bic.ipynb` (critère BIC) ; `LDA/lda_{kaks,pfam,ppi,te}.ipynb` pour chaque famille | `Données/adjacency/**/adjacency_matrix_*.csv` |
 | 3 | mimiSBM sur les données réelles | `mimisbm/mimisbm_pipeline_generic.ipynb` (configurable) ; `mimisbm_pipeline_criteria.ipynb` (3 critères) ; `mimisbm_kaks.ipynb` (Ka/Ks) ; `mimisbm_gene_expression.ipynb` (famille GE) | `Plots/mimiSBM/…` (tenseur `.npy`, modèle `.pkl`) |
-| 4 | Simulations et robustesse | `mimisbm/simulation_ge.ipynb`, `simu_ge_kaks.ipynb`, `simu_ka_distance.ipynb`, `simu_ka_dist_v2.ipynb`, `recouvrement_kaks.ipynb`, `mimisbm_simulation_package_python.ipynb`, `mimisbm_simulation_r_vs_python.ipynb` | CSV et PNG dans `mimisbm/simulation*/`, `mimisbm/selection_modele_bruit0.0/` |
+| 4 | Simulations et robustesse | `mimisbm/simulation_ge.ipynb`, `simu_ge_kaks.ipynb`, `simu_ka_distance.ipynb`, `simu_ka_dist_v2.ipynb`, `recouvrement_kaks.ipynb`, `mimisbm_simulation_package_python.ipynb` | CSV et PNG dans `mimisbm/simulation*/`, `mimisbm/selection_modele_bruit0.0/` |
 | 5 | Ratio redondant / divergent | `mimisbm/ratio_red_div_K_majoritaires.ipynb` | `mimisbm/ratio_redondant_divergent/` |
 | 6 | Gènes partagés entre paires | `implication_genes/analyse_implication_genes.ipynb`, `compter_paires_te_zero.ipynb` | `Plots/graph_genes.png`, `Distribution_occurrences_genes.png` |
 
@@ -229,7 +213,7 @@ Ces notebooks n'ont besoin que de `labeled_pairs.csv`, présent à la racine :
 jupyter lab lapsvm_v2.ipynb
 ```
 
-Ordre conseillé : `svm_laplacien.ipynb` → `svm_laplacien_train_test.ipynb` → `lapsvm_v2.ipynb`.
+Ordre conseillé : `svm_laplacien.ipynb` → `lapsvm_v2.ipynb` → `svm_laplacien_train_test.ipynb`.
 
 > Les simulations (étape 4) sont longues : la grille complète est `K ∈ [2, 15]` × `Q ∈ [1, 10]` avec 50 réplicats. Les notebooks parallélisent via `joblib` (`N_JOBS = nb_cœurs − 1`). Pour un test rapide, réduire `N_SIMULATIONS`, `K_CANDIDATS`, `Q_CANDIDATS` et `N_INIT_SIM` dans la cellule de paramètres.
 
