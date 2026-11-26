@@ -1,0 +1,29 @@
+# Python >= 3.11 requis (le paquet MimiSBM utilise typing.Self)
+
+# Calcul scientifique
+numpy>=1.24
+pandas>=1.5
+scipy>=1.10
+scikit-learn>=1.6          # validate_data (utilisé par MimiSBM) apparaît en 1.6
+
+# Visualisation
+matplotlib>=3.6
+seaborn>=0.12
+
+# Analyses annexes
+networkx>=3.0              # implication_genes
+umap-learn>=0.5            # t_SNE/t_SNE_family.ipynb
+
+# Parallélisation des simulations
+joblib>=1.2
+threadpoolctl>=3.1
+
+# Modèle mimiSBM (uniquement si l'on n'utilise pas un dossier local mimisbm_main/)
+fastkmeanspp               # dépendance de MimiSBM
+# mimisbm>=0.3             # décommenter pour utiliser le paquet PyPI (from mimisbm import MimiSBM)
+
+# Notebooks
+jupyter>=1.0
+notebook>=6.0
+ipykernel
+ipython
