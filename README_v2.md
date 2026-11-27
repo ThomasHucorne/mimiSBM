@@ -299,7 +299,6 @@ mimiSBM modélise un **réseau multicouche** : `V` matrices d'adjacence `N × N`
 | Notebook | Protocole |
 | --- | --- |
 | `mimisbm_simulation_package_python.ipynb` | simule des réseaux multicouches de structure connue, ajuste la classe Python, compare partitions estimées / simulées |
-| `mimisbm_simulation_r_vs_python.ipynb` | portage Python des simulateurs R (`rMSBM`, `rSMB_partition`) ; *label switching* d'une fraction `p_out` des individus |
 | `simulation_ge.ipynb`, `simu_ge_kaks.ipynb` | protocole de De Santiago *et al.* (2024) : jusqu'à 50 jeux simulés, `K ∈ [2, 15]`, `Q ∈ [1, 10]`, vrais paramètres `K = 10, Q = 3` (familles) et `K = 6, Q = 2` (Ka, Ks) ; tenseurs observés dupliqués jusqu'à `V = max(Q)` ; bruit par permutation de labels à 0, 1, 2, 3 et 5 % |
 | `simu_ka_distance.ipynb`, `simu_ka_dist_v2.ipynb` | 5 matrices simulées par descripteur (Ka et Distance), perturbées au niveau des clusters (0,5 %) ; mimiSBM doit retrouver les clusters finaux = couples de clusters liés |
 | `recouvrement_kaks.ipynb` | taux de recouvrement des clusters Ka/Ks (`S = A1 + A2`), robustesse à ~5 % de bruit (bruit gaussien puis re-clustering, ou permutation de labels) |
@@ -341,7 +340,7 @@ Les groupes à une seule observation n'ajoutent aucune arête. **`group_SL` n'es
 - **`lapsvm_v2.ipynb`** : `StratifiedGroupKFold` (5 plis) **groupé par `group_SL`**, évaluation **transductive** : les variables et `group_SL` du pli test servent à construire le graphe (observations non étiquetées), jamais ses étiquettes. Imputation médiane et standardisation ajustées sur le train uniquement.
 - **`svm_laplacien_train_test.ipynb`** : séparation train/test par **familles entières** ; sélection des hyperparamètres par validation croisée groupée sur le train ; le test n'est utilisé qu'à la fin et comparé à deux références : le même modèle sans graphe (`gamma_lap = 0`) et le `SVC` linéaire de scikit-learn. Seuls `ka`, `ks`, `ka_ks` sont utilisés comme prédicteurs.
 
-Les paires avec `L-final = −1` (étiquettes contradictoires) sont exclues.
+Les paires avec `L-final = −1` (étiquettes contradictoires parmi les sources de données) sont exclues.
 
 ---
 
@@ -361,24 +360,8 @@ Une paire peut figurer dans plusieurs sources (24 chevauchements). Quand Ezoe *e
 
 Conventions : `1` = divergente (*high diversified*), `0` = redondante (*low diversified*), `−1` = contradictoire ; valeurs manquantes écrites `NA` ; `pair_id` = les deux identifiants AGI en ordre alphabétique séparés par `|` (clé de jointure) ; `gene1`/`gene2` suivent l'orientation de la source.
 
-### 8.2 Ensembles de paires
 
-| Colonne | Définition | Paires | Red. | Div. | Contrad. |
-| --- | --- | ---: | ---: | ---: | ---: |
-| `SE` | jeu étiqueté d'Ezoe *et al.* | 574 | 111 | 454 | 9 |
-| `SEF` | paires de `SE` présentes dans le catalogue FTAG-Finder | 373 | 111 | 254 | 8 |
-| `SL` | catalogue avec `L-final ≥ 0` : `SEF` sans les contradictoires, plus 71 paires de Meinke ou Bolle | 436 | 182 | 254 | 0 |
-| `SLX` | paires de `SL` avec `expr_distance` renseignée | 374 | 170 | 204 | 0 |
-| `SU` | paires contradictoires du catalogue, rangées parmi les paires sans étiquette | 8 | 0 | 0 | 8 |
-
-Les colonnes `SEF_exit_cause`, `SL_exit_cause`, `SLX_missing_cause` expliquent pourquoi une paire sort de chaque ensemble.
-
-### 8.3 Familles et groupes de dépendance
-
-- **`family_id`, `family_n_genes`** : composante connexe de la paire dans le graphe des gènes dont les arêtes sont les paires du catalogue FTAG-Finder (75 631 paires, 5 473 familles, annotation TAIR10 / Araport11, Ensembl Plants release 60). Ces composantes sont exactement les familles MCL.
-- **`group_SE`, `group_SEF`, `group_SL`, `group_SLX`** : groupes de dépendance, c'est-à-dire composantes connexes du graphe des gènes avec comme arêtes les paires du catalogue **et** les paires de l'ensemble considéré. Un groupe qui coïncide avec une famille garde son identifiant `FAM…`, les autres reçoivent `GRPSE_…`. **Ce sont ces groupes qu'il faut utiliser pour tout découpage train/test** afin d'éviter les fuites entre paires dépendantes.
-
-### 8.4 Descripteurs
+### 8.2 Descripteurs
 
 | Colonnes | Description |
 | --- | --- |
@@ -388,10 +371,6 @@ Les colonnes `SEF_exit_cause`, `SL_exit_cause`, `SLX_missing_cause` expliquent p
 | `ka_ks_missing_cause` | `absent_from_yn00_output`, `ks_saturated_yn00` (valeur sentinelle Ks = 99 remplacée par NA), `ks_zero` |
 
 Une distance est absente quand un gène est absent de la table d'expression ou a moins de 7 valeurs non nulles.
-
-### 8.5 Fichiers cités mais absents de ce dépôt
-
-`README-labeled-pairs.md` renvoie à `README-catalogue-unlabeled.md`, `catalogue-unlabeled.csv`, `NOTE-family-n-genes.md` et au script `input/build_clean_datasets.py` (régénération des deux fichiers). Ils ne sont pas versionnés ici.
 
 ---
 
@@ -538,8 +517,7 @@ Une distance est absente quand un gène est absent de la table d'expression ou a
 - **Chemins.** Plusieurs notebooks contiennent des chemins absolus (`/mnt/c/Users/…`, environnement Windows via WSL) : à adapter avant exécution.
 - **`mimisbm_main/` absent** : voir §3.3.
 - **`requirements.txt`** : l'ancienne version était incomplète ; utiliser celle fournie et la figer une fois validée.
-- **Données non publiées** : seule la partie `labeled_pairs.csv` (LapSVM) s'exécute de bout en bout sans données externes.
-- **Doublon** : `mimisbm_pipeline_criteria copy.ipynb` est une copie de `mimisbm_pipeline_criteria.ipynb`.
+- **Données non publiées** : Aucune partie ne s'exécute de bout en bout sans données externes.
 - **Variantes de nommage** : certains noms de fichiers contiennent des accents (`Données`, `stabilité_*.png`) ; sous Windows ou sur un dépôt zippé, vérifier l'encodage en UTF-8.
 - **Temps de calcul** : les simulations avec grille complète sont coûteuses ; paralléliser et réduire la grille pour les essais.
 
