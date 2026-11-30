@@ -2,7 +2,7 @@
 
 Ce dépôt Github rassemble le code d'un stage de Master 2 Data Science en bioinformatique. L'objectif est d'étudier le devenir fonctionnel des **paires de gènes** de la plante *Arabidopsis thaliana* après duplication. Dans un second temps, il va être question de classer les paires de gènes selon leur devenir fonctionnel : **redondantes** (`0`) ou **divergentes** (`1`).
 
-La méthode principale de cette étude est **mimiSBM** (*Mixture of Multilayer Integrator Stochastic Block Model*), une méthode de **co-clustering non supervisé**, appliqué à des matrices d'adjacence construites par K-means sur des descripteurs biologiques. Cette méthode a été développé par des chercheurs du LaMME provenant de cette recherche De Santiago *et al.* (2024).
+La méthode principale pour la question de classification de cette étude est **mimiSBM** (*Mixture of Multilayer Integrator Stochastic Block Model*).C'est une méthode de **co-clustering non supervisé**, appliqué à des matrices d'adjacence construites par K-means sur des descripteurs biologiques. Cette méthode a été développé par des chercheurs du LaMME provenant de cette recherche De Santiago *et al.* (2024).
 
 Dans un second temps, une courte étude de **classification semi-supervisée** avec un **SVM laplacien (LapSVM)**a été faite. Appliqué à un jeu de paires étiquetées (`labeled_pairs.csv`), où le graphe est construit à partir des familles de gènes.
 
@@ -80,7 +80,7 @@ mimiSBM/
     └── adjacency_tensor_*.npy, adjacency_tensor_from_python.rds, mimiSBM_model_from_python.pkl
 ```
 
-> Les dossiers `Données/` et `mimisbm_main/` **ne sont pas versionnés** : voir [§4](#4-données-attendues) et [§3](#3-installation-et-environnement-virtuel).
+> Les dossiers `Données/` et `mimisbm_main/` **ne font pas parties du dépôt Github** : voir [§4](#4-données-attendues) et [§3](#3-installation-et-environnement-virtuel).
 
 ---
 
@@ -120,7 +120,7 @@ et cherchent, en remontant l'arborescence depuis le dossier courant, un réperto
 
 ### 3.4 Dépendances
 
-Le `requirements.txt` d'origine ne listait que `pandas, numpy, matplotlib, seaborn, scikit-learn, jupyter, notebook`. Or les notebooks importent aussi `scipy`, `joblib`, `threadpoolctl`, `networkx`, `umap-learn` et `IPython`, et `MimiSBM` requiert `fastkmeanspp`. Le fichier `requirements.txt` fourni avec ce README est complété en conséquence :
+Le `requirements.txt` d'origine ne listait que `pandas, numpy, matplotlib, seaborn, scikit-learn, jupyter, notebook`. Or depuis les notebooks importent aussi `scipy`, `joblib`, `threadpoolctl`, `networkx`, `umap-learn` et `IPython`, et `MimiSBM` requiert `fastkmeanspp`. Le fichier `requirements.txt` final est complété en conséquence :
 
 | Paquet | Utilisé pour |
 | --- | --- |
@@ -140,7 +140,7 @@ Le `requirements.txt` d'origine ne listait que `pandas, numpy, matplotlib, seabo
 
 ## 4. Données attendues
 
-Les données brutes **ne sont pas publiées** dans ce dépôt : elles appartiennent à une publication scientifique (Ezoe *et al.*, 2021). Seul `labeled_pairs.csv` est fourni. Pour exécuter la chaîne complète, il faut fournir les fichiers suivants dans un dossier `Données/` :
+Les données brutes **ne sont pas publiées** dans ce dépôt : elles appartiennent à une publication scientifique (Ezoe *et al.*, 2021). Pour exécuter la chaîne complète, il faut fournir les fichiers suivants dans un dossier `Données/` :
 
 ```text
 Données/
@@ -165,7 +165,7 @@ Données/
 | `mimisbm/simu_*.ipynb`, `mimisbm/ratio_red_div_K_majoritaires.ipynb`, `mimisbm/simulation_ge.ipynb` | `repo_root.parent / "Données"`, où `repo_root` est le dossier qui contient `mimisbm_main/` |
 | `mimisbm/mimisbm_pipeline_generic.ipynb`, `mimisbm_kaks.ipynb`, … | chemins configurés dans la cellule de paramètres (certains sont **absolus**, style `/mnt/c/Users/.../Stage 3A/Données/...`) |
 
-Astuce pour tout faire fonctionner sans éditer chaque notebook : mettre `Données/` à la racine du dépôt et créer un lien symbolique dans le dossier parent.
+Pour tout faire fonctionner sans éditer chaque notebook : il faudrait mettre `Données/` à la racine du dépôt et créer un lien symbolique dans le dossier parent.
 
 ```bash
 mkdir -p Données
@@ -180,7 +180,7 @@ Dans tous les cas, **vérifier la cellule de paramètres en tête de chaque note
 
 Toutes les commandes se lancent depuis la racine du dépôt, environnement virtuel activé.
 
-### Étape 0 : nettoyage des données (script)
+### Étape 0 (pas obligatoire car datasets déjà créer): nettoyage des données (script)
 
 ```bash
 python cleaning_variables.py
@@ -189,10 +189,6 @@ python cleaning_variables.py
 Lit `Données/lamme_training.csv` et `Données/lamme_prediction.csv`, écrit `X_train_clean.csv`, `X_pred_clean.csv` et `Y_train_clean.csv` dans `Données/`.
 
 ### Étapes 1 à 6 : notebooks
-
-```bash
-jupyter lab        # ou : jupyter notebook
-```
 
 Ouvrir chaque notebook, choisir le noyau « Python (mimisbm) » et exécuter les cellules **dans l'ordre**.
 
@@ -207,7 +203,7 @@ Ouvrir chaque notebook, choisir le noyau « Python (mimisbm) » et exécuter les
 
 ### Étape 7 : SVM laplacien (indépendant des étapes 1 à 6)
 
-Ces notebooks n'ont besoin que de `labeled_pairs.csv`, présent à la racine :
+Ces notebooks n'ont besoin que de `labeled_pairs.csv`, pas présent à la racine mais déjà crée en interne du laboratoire :
 
 ```bash
 jupyter lab lapsvm_v2.ipynb
@@ -227,7 +223,7 @@ Ordre conseillé : `svm_laplacien.ipynb` → `lapsvm_v2.ipynb` → `svm_laplacie
 | --- | --- |
 | Interactions protéine-protéine (**PPI**) | `PPI_Interactant_G1`, `PPI_Interactant_G2`, `PPI_Intersection`, `PPI_Union`, `PPI_Jaccard` |
 | Domaines protéiques (**Pfam**) | `Pfam_G1`, `Pfam_G2`, `Pfam_Inter`, `Pfam_Union`, `Pfam_Jaccard` |
-| Évolution / expression (**GE**) | `Ks`, `Ka`, `Ka/Ks`, `Distance` (distance entre profils d'expression) |
+| Évolution / expression des gènes (**GE**) | `Ks`, `Ka`, `Ka/Ks`, `Distance` (distance entre profils d'expression) |
 | Éléments transposables (**TE**) | `TE_Coverage_*`, `TE_Density_*`, `TE_Number_*` (G1/G2 → `_Asymmetry` et `_Mean`) |
 
 ### Variable cible
