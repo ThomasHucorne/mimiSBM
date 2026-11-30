@@ -57,14 +57,8 @@ labeled_pairs.csv ──► lapsvm_v2.ipynb, svm_laplacien*.ipynb   (SVM laplaci
 ```text
 mimiSBM/
 ├── README.md
-├── README-labeled-pairs.md        # documentation détaillée de labeled_pairs.csv
 ├── requirements.txt               # fichier configuration environnement virtuel
 ├── cleaning_variables.py          # nettoyage des données brutes → X/Y propres
-├── labeled_pairs.csv              # 651 paires étiquetées (Ezoe, Meinke, Bolle) + descripteurs
-├── lapsvm_v2.ipynb                # LapSVM (classe LapSVM, validation groupée transductive)
-├── svm_laplacien.ipynb            # version initiale du SVM laplacien (validation croisée)
-├── svm_laplacien_train_test.ipynb # SVM laplacien, split train/test par familles
-│
 ├── LDA/                           # sélection de descripteurs (LDA) + K-means → matrices d'adjacence
 ├── t_SNE/                         # PCA / t-SNE : exploration globale et par famille
 ├── implication_genes/             # fréquence des gènes dans les paires, gènes partagés vs clusters
@@ -74,6 +68,12 @@ mimiSBM/
 │   ├── simulations_mimisbm/       # 23 jeux simulés « Famille_globale_simXX.csv »
 │   ├── selection_modele_bruit0.0/ # grilles (K, Q) par réplicat, figures de sélection
 │   └── ratio_redondant_divergent/ # tableaux et figures du ratio par cluster
+├── SVM/
+│   ├──labeled_pairs.csv              # 651 paires étiquetées (Ezoe, Meinke, Bolle) + descripteurs
+│   ├──lapsvm_v2.ipynb                # LapSVM (classe LapSVM, validation groupée transductive)
+│   ├──svm_laplacien.ipynb            # version initiale du SVM laplacien (validation croisée)
+│   ├──svm_laplacien_train_test.ipynb # SVM laplacien, split train/test par familles
+│   ├──README-labeled-pairs.md        # documentation détaillée de labeled_pairs.csv
 └── Plots/                         # figures, tenseurs d'adjacence (.npy/.rds) et modèle (.pkl)
     ├── kmeans/ (family/, lda/)    ├── t_SNE_family/    ├── t_SNE_global/
     ├── train/, train_num/, train_family/, lamme_training/
